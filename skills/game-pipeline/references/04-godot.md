@@ -20,7 +20,8 @@ The Godot project lives in the repo root; Blender output is used in place (`res:
 | `enemy.gd`, `npc.gd` (+ `vehicle.gd`...) | opponent AI per type, background NPCs |
 | `ui/ui_kit.gd` + `ui/*.gd` | UI built in code from one kit |
 | `ui/touch_controls.gd` | phone controls (floating stick, look drag, action buttons) |
-| `autotest.gd`, `shot_tour.gd` | self-test and screenshot tours |
+| `quests.gd` (autoload) + `ui/dialog_ui.gd` | named NPCs, quest data and state, dialogue window |
+| `autotest.gd`, `quest_probe.gd`, `shot_tour.gd` | self-test, all-quests playthrough, screenshot tours |
 
 - **UI as code, not .tscn**: one `UiKit` (theme, panel and frame styles, heading and body fonts) used
   by every screen. The title screen can be the painted concept art itself with invisible buttons over
@@ -32,6 +33,19 @@ The Godot project lives in the repo root; Blender output is used in place (`res:
 - Simple AI without a navmesh is enough at first: move toward the target, slide sideways around
   obstacles; add NavigationRegion3D when opponents get stuck or levels get complex.
 - Water: a plane with a procedural shader (normals only, no screen reads) works on all renderers.
+- **Quests as data** (`quests.gd` autoload): named NPCs take the place of ordinary population entries
+  (`replaces: "<population id>"`, keeping route, role and stall, so a trader still trades), and each quest is a list
+  of stages — `talk`, `deliver` (topic appears only while you carry the items), `kill` (by kind/district, or the
+  stage's own `spawn` outdoors or inside a `house`), `pickup`, plus a counter like "throw 3 enemies". The current
+  stage drives everything the player sees: the HUD tracker with progress and distance, a gold marker on the
+  compass, quest markers on the map, `!`/`?` Label3D over heads, the journal page, the dialogue topics.
+  Dialogue is one window (lines one by one, then numbered topics, keys 1–9 + click/tap), Gothic style, text only.
+- **Validate every quest position against the reachability grid** (the `--reach` probe's `reach.bin`) before using
+  it: doors, river banks and NPCs exported on unreachable cells are common; pick the nearest open cell.
+- **A quest playthrough probe** (`-- --quest-run`, headless): teleports to every giver and target, picks the topics
+  through the same API the dialogue window uses, enters houses, kills the stage's foes, picks up items, and checks
+  each spawned foe stands on the ground. It catches wrong ids and unreachable spots that the normal autotest never
+  touches. It is slow (streaming at every jump), give it 30+ minutes of timeout for ~20 quests.
 - Map screen: an image plus the world X/Z rectangle it covers (`map.rect` in the layout JSON); the
   player marker is placed with that mapping and rotated to the player's facing. See 05 for repainting
   the map from the real layout.
