@@ -20,11 +20,14 @@ Standing rule: when a task is finished, ship it without asking.
    needed for threaded builds.
 6. **Open the live page** in the browser, start a game, and check the thing you changed (and the console
    for errors).
-7. Tell the user: commits, build sizes, the live URL, and what you verified.
+7. **Push** to GitHub, and for a change players will notice (new content, new art, a gameplay fix) make a
+   **GitHub release** (below) with a bumped version. Users expect both without being reminded.
+8. Tell the user: commits, build sizes, the live URL, the release, and what you verified.
 
 ## GitHub release (downloadable exe + APK)
 
-For milestone builds, or when the user asks for downloads on GitHub (not every task), attach the
+For player-visible updates (not docs or tooling chores), bump `version/name` and `version/code` in the
+Android preset(s), rebuild, and attach the
 Windows exe and the APK to a GitHub release. The exe is a single file with the `.pck` embedded, so
 it needs no zip; GitHub's per-asset limit is 2 GB.
 
