@@ -14,6 +14,10 @@ animation names stay the same. Worked example: Alchemists of Prague (6 fighters 
 - **Rig**: `tripo_rig_model` with `topology: biped`, `spec: mixamo` → 66 `mixamorig:*` bones, weights fitted to the mesh.
 - **Weapons**: one `text_to_model` per prop, `face_limit` 2–3k, "standing perfectly vertical, point/head up,
   pommel at the bottom, flat side facing the camera, single object, no stand". Negative `broken, separate pieces`.
+  Held items (basket, bowl, book, purse, doll, pole): same, "standing upright … single object, no stand".
+  Tripo may still lay a book flat or tilt a pole: `weapons.json` takes `{"file": "p_book", "rot": [90, 0, 0]}`, and the
+  script stands a diagonal long prop up by itself. Very thin poles come back in dozens of pieces with a flat backdrop
+  card; the script keeps only the thin parts on the pole's axis (old prop elongation > 20).
   Look at every weapon before using it: Tripo sometimes makes a snapped blade or odd proportions — regenerate with
   explicit proportions ("blade three quarters of the length, short one-hand grip").
 - **Export**: `tripo_export_model` glb (`texture_size` 2048 hero / 1024 others), then `tripo_get_model_export` and
@@ -41,7 +45,10 @@ Copy it into the game's `blender/scripts/`, adjust `BONES` if your rig differs. 
 6. Props from `blender/tripo/weapons.json` (`{"<character>": {"WEAPON_sword": "w_sword", …}}`) replace the old
    `WEAPON_*`/`HELD_*` meshes: long items get the old one's length, PCA axis, tip direction (end farther from the
    grip bone) and grip at the same fraction of the length; axe/halberd edge side matched by skewness;
-   shields get the old centre, outward normal, size and world-up. Textures go to 512 px.
+   shields get the old centre, outward normal, size and world-up. Compact items (old elongation < 2.2: basket,
+   bowl, book, purse) are fitted in the first idle frame, where the character holds them upright — in the rest pose
+   they are turned with the hand — taking the old item's box centre and size, then moved back with the hand.
+   Textures go to 512 px.
 7. Exports glTF separate (textures `<name>_tripo_*.jpg` in `assets/textures/`), saves
    `blender/tripo/<name>_reskin.blend` (gitignore it) and, with `--preview`, a strip
    `renders/previews/char_<name>_tripo.png` (rest, idle, walk, run, attack, hit, death).
@@ -52,3 +59,11 @@ Copy it into the game's `blender/scripts/`, adjust `BONES` if your rig differs. 
   the shield on the forearm, death on the ground. Render each swappable weapon in the hand too.
 - `godot --headless --path . --import`, then the autotest. Godot `generate_lods` handles the higher poly counts.
 - Document the step in the README rebuild order: after `build_characters.py`, which writes the procedural ones.
+
+## 4. Portraits and crowds
+
+- Pre-rendered portraits of the old models (dialog, trade windows) must be redone too: `scripts/tripo_portraits.py`
+  opens `<name>_reskin.blend` and renders the first idle frame with the game's preview scene (it uses the project's
+  `lib_geo`/`lib_render`; adapt the imports). Search the game code for `portraits/` to find them.
+- Crowds (townsfolk, children): same pipeline, `face_limit` 10–12k, textures 1K. Children work with the same rig:
+  give the real height (`--height 1.32`) and "child proportions" in the prompt.
