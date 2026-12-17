@@ -30,9 +30,10 @@ Read only the reference you need for the current stage:
 | Blender: procedural assets, conventions, rebuild order | [references/03-blender.md](references/03-blender.md) |
 | Godot: runtime level loading, UI as code, autotest, exports | [references/04-godot.md](references/04-godot.md) |
 | Finish: commit, build all targets, deploy, verify | [references/06-ship.md](references/06-ship.md) |
+| Tripo AI bodies and weapons on the procedural rig, keeping its animations | [references/07-tripo-characters.md](references/07-tripo-characters.md) |
 
 Helper scripts live in `scripts/` next to this file (image upload to ChatGPT, aligning painted art
-to a top-down layout render).
+to a top-down layout render, putting a Tripo AI body on the game rig).
 
 ## Tools the user needs
 
@@ -116,4 +117,5 @@ project's README and memory, so later sessions don't search again.
 - New level or area: write run-2 style task1–5 sections for it (02), reuse the libraries in
   `blender/scripts/lib_*.py`, add a `build_<area>` step, then stitch it into the world builder.
 - New look for something: order reference art (05), then change the generator code, re-run, compare.
+- Characters look too crude: generate Tripo AI bodies and weapons, keep the rig and animations (07).
 - Always finish with 06.
